@@ -1,4 +1,4 @@
-name: Build mod from zip
+name: Build NeoForge mod from zip
 
 on:
   push:
@@ -14,9 +14,9 @@ jobs:
       - name: Unpack zip
         id: src
         run: |
-          if [ -f tornadomod.zip ]; then
+          if [ -f tornadomod_neoforge.zip ]; then
             mkdir -p _unpacked
-            unzip -o -q tornadomod.zip -d _unpacked
+            unzip -o -q tornadomod_neoforge.zip -d _unpacked
             DIR=$(dirname "$(find _unpacked -name build.gradle | head -n 1)")
           else
             DIR=.
@@ -25,11 +25,11 @@ jobs:
           echo "Project dir: $DIR"
           ls -la "$DIR"
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
