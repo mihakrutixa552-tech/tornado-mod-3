@@ -14,9 +14,9 @@ jobs:
       - name: Unpack zip
         id: src
         run: |
-          if ls tornadomod*.zip >/dev/null 2>&1; then
+          if [ -f tornadomod.zip ]; then
             mkdir -p _unpacked
-            for z in tornadomod*.zip; do unzip -o -q "$z" -d _unpacked; done
+            unzip -o -q tornadomod.zip -d _unpacked
             DIR=$(dirname "$(find _unpacked -name build.gradle | head -n 1)")
           else
             DIR=.
