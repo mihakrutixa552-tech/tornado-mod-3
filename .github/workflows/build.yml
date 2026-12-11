@@ -1,0 +1,47 @@
+name: Build mod from zip
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Unpack zip
+        id: src
+        run: |
+          if ls tornadomod*.zip >/dev/null 2>&1; then
+            mkdir -p _unpacked
+            for z in tornadomod*.zip; do unzip -o -q "$z" -d _unpacked; done
+            DIR=$(dirname "$(find _unpacked -name build.gradle | head -n 1)")
+          else
+            DIR=.
+          fi
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+          echo "Project dir: $DIR"
+          ls -la "$DIR"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.8
+
+      - name: Build
+        working-directory: ${{ steps.src.outputs.dir }}
+        run: gradle build --no-daemon
+
+      - name: Upload jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: tornadomod-jar
+          path: ${{ steps.src.outputs.dir }}/build/libs/*.jar
